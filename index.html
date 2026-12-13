@@ -143,7 +143,7 @@
     </div>
   </section>
   <div class="widget-options">
-    <button class="widget-button" data-mode="" aria-label="Switch between linked and free modes"><img class="widget-button-art" alt="" aria-hidden="true" hidden=""><span class="widget-button-text" data-mode-label=""></span></button>
+    <button class="widget-button" data-mode="" aria-label="Switch between sequential and free modes"><img class="widget-button-art" alt="" aria-hidden="true" hidden=""><span class="widget-button-text" data-mode-label=""></span></button>
     <button class="widget-button" data-reset=""><img class="widget-button-art" alt="" aria-hidden="true" hidden=""><span class="widget-button-text">New round</span></button>
     <button class="widget-button" title="Return to title screen" aria-label="Return to title screen" data-exit=""><img class="widget-button-art" alt="" aria-hidden="true" hidden=""><span class="widget-button-text">Exit</span></button>
   </div>
@@ -464,7 +464,7 @@ function mountWidget(root, initialProject) {
     caption.hidden = !project.showLabels;
     pick.hidden = linked;
     pick.value = card?.id || "";
-    modeLabel.textContent = linked ? "Linked mode" : "Free mode";
+    modeLabel.textContent = linked ? "Sequential mode" : "Free mode";
     const eligible = groupCards(eligibleCards());
     const remaining = [...eligible.keys()].filter((key) => !seen.has(key));
     const unavailable = Boolean(pendingId) || remaining.length === 0;
@@ -616,8 +616,8 @@ function mountWidget(root, initialProject) {
   find("[data-plus]").addEventListener("click", () => setTime(currentTime + 5));
   modeButton.addEventListener("click", () => {
     linked = !linked;
-    message = "";
-    if (linked) syncCardToTime();
+    resetRound();
+    currentTime = fromTime(project.startTime);
     render();
   });
   function askMirror() {
@@ -625,10 +625,9 @@ function mountWidget(root, initialProject) {
     const groups = groupCards(eligibleCards());
     const remaining = [...groups].filter(([key]) => !seen.has(key));
     if (!remaining.length) return;
-    const scheduled = linked && !mirrorOpened &&
-      cardsAtCurrentTime().find((card) => !seen.has(pictureKey(card)));
-    const [, cards] = remaining[Math.floor(Math.random() * remaining.length)];
-    const card = scheduled || cards[Math.floor(Math.random() * cards.length)];
+    // Sequential mode follows the card list; free mode retains random draws.
+    const [, cards] = linked ? remaining[0] : remaining[Math.floor(Math.random() * remaining.length)];
+    const card = linked ? cards[0] : cards[Math.floor(Math.random() * cards.length)];
     if (linked) currentTime = fromTime(card.time);
     message = "";
     reveal(card);
